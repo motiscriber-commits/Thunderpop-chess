@@ -11,7 +11,7 @@
 /* One bright palette in both themes: the board is a place, not a document. Themes swap these variables. */
 :root{color-scheme:light;--sky1:#35b9cc;--sky2:#c9f1e6;--sea:#0f8f9c;--sand:#ffe2a8;--ink:#2b1638;--soft:#5d4a6b;--card:#fff;--tint:#eef9f7;--accent:#c9304f;--line:#d9e6e6}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html{height:100%}body{min-height:100%;display:flow-root}
 body{margin:0;color:var(--ink);background:var(--sky1);font:500 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,button,.num{font-family:"Baloo 2",Nunito,system-ui,sans-serif;line-height:1.1;margin:0}
 p{margin:0}
@@ -72,6 +72,7 @@ main{max-width:1160px;margin:auto;padding:0 16px 28px;display:grid;gap:12px;grid
 <div id="tools"><button id="bUndo">Undo</button><button id="bHint">Hint</button><button id="bFlip">Flip</button><button id="bNew">New</button></div>
 </section>
 <style>
+#foot{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px;max-width:max-content;margin:0 auto 74px;background:#fff;border-radius:16px;padding:2px 12px}#foot a{color:var(--ink);font-weight:700;padding:11px 8px}
 #side{display:grid;gap:12px;align-content:start}
 .card{background:var(--card);border-radius:22px;padding:16px}
 #modes{display:grid;grid-template-columns:repeat(5,auto);gap:5px;margin-bottom:14px}
@@ -130,6 +131,7 @@ dialog .row{margin-top:14px}
 <div class="card"><p id="status" aria-live="polite">Loading the board…</p><div id="log" style="margin-top:8px"></div></div>
 </section>
 </main>
+<footer id="foot"><a href="family-pack.html">Family Pack</a><a href="terms.html">Terms</a><a href="refunds.html">Refunds</a><a href="privacy.html">Privacy</a></footer>
 <canvas id="bolt" aria-hidden="true"></canvas><div id="flash"></div>
 <dialog id="dRew"><h3 style="margin-top:0">Who is playing?</h3><div class="kids" id="kids"></div><h2 id="rank" style="margin-top:20px"></h2><p id="rankT"></p><div class="bar" style="margin-top:8px"><i id="rankB"></i></div>
 <h3 id="streakT"></h3><p class="soft">Play a game or a puzzle to keep it going. Miss a day? An umbrella day covers you once a week.</p>
@@ -137,7 +139,7 @@ dialog .row{margin-top:14px}
 <dialog id="dGate"><h2>Ask a grown-up</h2><p>To go on, solve this: <b id="gQ"></b></p><div class="row"><input id="gA" inputmode="numeric" aria-label="Answer" autocomplete="off"><button class="go" id="gGo">Check</button><button data-x>Back</button></div><p id="gE" class="soft" style="margin-top:8px"></p></dialog>
 <dialog id="dSet"><h2>For grown-ups</h2>
 <label class="sws">Allow online play<input type="checkbox" id="sOnline"></label><label class="sws">Sounds<input type="checkbox" id="sSound"></label><label class="sws">Gentle lightning (no bright flash)<input type="checkbox" id="sGentle"></label>
-<h3 id="fam">Family Pack</h3><p>One purchase, once. No subscription, no coins to buy, and no advantage against other players.</p><ul class="inc" id="inc"></ul>
+<h3 id="fam">Family Pack · US$10</h3><p>One purchase, once. No subscription, no coins to buy, and no advantage against other players.</p><ul class="inc" id="inc"></ul>
 <div class="row"><button class="go" id="bBuy">Get the Family Pack</button><button id="bRest">Restore</button></div>
 <div class="row"><input id="uCode" maxlength="24" placeholder="Unlock code" aria-label="Unlock code" autocomplete="off" style="flex:1 1 140px;text-transform:uppercase"><button id="bCode">Use code</button></div><p id="buyT" class="soft" style="margin-top:8px" aria-live="polite"></p>
 <h3>Players on this device</h3><div class="kids" id="kidsX"></div>
