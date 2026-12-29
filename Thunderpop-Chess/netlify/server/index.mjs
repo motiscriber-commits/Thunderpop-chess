@@ -25,6 +25,24 @@ const wss = new WebSocketServer({ server, path: '/play', maxPayload: 1024 });
 const rooms = new Map();
 // Family Pack unlock codes, from the PACK_CODES setting: separate them with commas, eight characters or more each.
 const CODES = new Set((process.env.PACK_CODES || '').toUpperCase().split(',').map(c => c.trim()).filter(c => c.length >= 8));
+// Paddle, from three Netlify settings. The API key stays on this server and is never sent to the page.
+const { PADDLE_CLIENT_TOKEN: TOKEN = '', PADDLE_PRICE_ID: PRICE = '', PADDLE_API_KEY: KEY = '' } = process.env;
+const PADDLE = KEY.trim().startsWith('pdl_sdbx') ? 'https://sandbox-api.paddle.com' : 'https://api.paddle.com';
+const shopOpen = () => /^(live|test)_/.test(TOKEN.trim()) && PRICE.trim().startsWith('pri_') && KEY.trim();
+async function order(id) {
+  if (!shopOpen() || !/^txn_[a-z0-9]{26}$/.test(id)) return { ok: false };
+  try {
+    const r = await fetch(`${PADDLE}/transactions/${id}?include=adjustments`, { headers: { Authorization: `Bearer ${KEY.trim()}` }, signal: AbortSignal.timeout(8000) });
+    if (r.status === 404 || r.status === 400) return { ok: false };
+    if (!r.ok) { console.error('Paddle answered', r.status, '- check PADDLE_API_KEY and its permissions'); return { busy: true }; }
+    const { data } = await r.json();
+    const ours = (data.items || []).some(i => (i.price && i.price.id || i.price_id) === PRICE.trim());
+    const refunded = (data.adjustments || []).some(a => ['refund', 'chargeback'].includes(a.action) && a.status === 'approved');
+    if (ours && refunded) return { ok: false, refunded: true };
+    if (ours && !['paid', 'completed'].includes(data.status)) return { busy: true };
+    return { ok: ours };
+  } catch (e) { console.error('Paddle could not be reached:', e.message); return { busy: true }; }
+}
 const LET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const newCode = () => { let c; do c = Array.from(crypto.randomBytes(5), b => LET[b % LET.length]).join(''); while (rooms.has(c)); return c; };
 const send = (p, m) => { if (p && p.ws && p.ws.readyState === 1) p.ws.send(JSON.stringify(m)); };
@@ -65,6 +83,8 @@ wss.on('connection', ws => {
     if (--tokens < 0) return;
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (!m || typeof m.pid !== 'string' || m.pid.length < 8 || m.pid.length > 64) return;
+    if (m.t === 'shop') return send({ ws }, shopOpen() ? { t: 'shop', token: TOKEN.trim(), price: PRICE.trim() } : { t: 'shop' });
+    if (m.t === 'order') { if ((ws.orders = (ws.orders || 0) + 1) > 3) return; return order(String(m.id)).then(a => send({ ws }, { t: 'order', ...a })); }
     if (m.t === 'unlock') return send({ ws }, { t: 'unlock', ok: CODES.has(String(m.code).toUpperCase()) });
     const room = ws.room, err = text => send({ ws }, { t: 'error', text });
     if (['quick', 'host', 'join'].includes(m.t)) leave(ws, true);
