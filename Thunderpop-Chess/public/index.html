@@ -141,7 +141,7 @@ dialog .row{margin-top:14px}
 <label class="sws">Allow online play<input type="checkbox" id="sOnline"></label><label class="sws">Sounds<input type="checkbox" id="sSound"></label><label class="sws">Gentle lightning (no bright flash)<input type="checkbox" id="sGentle"></label>
 <h3 id="fam">Family Pack · US$10</h3><p>One purchase, once. No subscription, no coins to buy, and no advantage against other players.</p><ul class="inc" id="inc"></ul>
 <div class="row"><button class="go" id="bBuy">Get the Family Pack</button><button id="bRest">Restore</button></div>
-<div class="row"><input id="uCode" maxlength="24" placeholder="Unlock code" aria-label="Unlock code" autocomplete="off" style="flex:1 1 140px;text-transform:uppercase"><button id="bCode">Use code</button></div><p id="buyT" class="soft" style="margin-top:8px" aria-live="polite"></p>
+<div class="row"><input id="uCode" maxlength="40" placeholder="Unlock or restore code" aria-label="Unlock or restore code" autocomplete="off" style="flex:1 1 180px"><button id="bCode">Use code</button></div><p id="buyT" class="soft" style="margin-top:8px" aria-live="polite"></p><p id="keepT" style="margin-top:8px;overflow-wrap:anywhere;display:none">Your restore code, for your other devices: <b id="keepC" style="user-select:all"></b> <button id="bCopy">Copy</button></p>
 <h3>Players on this device</h3><div class="kids" id="kidsX"></div>
 <h3>Online safety</h3><p class="soft">Players appear under made-up animal names. They can send only the four built-in cheers, never words or pictures. <a href="privacy.html">Read the privacy page</a>.</p><div class="row"><button data-x>Done</button></div></dialog>
 <dialog id="dPack"><h2>That’s in the Family Pack</h2><p id="pkT"></p><div class="row"><button class="go" id="pkGo">Ask a grown-up</button><button data-x>Keep playing</button></div></dialog>
@@ -155,16 +155,12 @@ dialog .row{margin-top:14px}
 const CONFIG={
   flatAfter:1500,      // ms with no move before the board lies flat again
   breakAfter:4,        // games in one sitting before suggesting a break
-  // Connect your store here (Google Play Billing, for example). Return true once the purchase is verified.
-  buyFamilyPack:async()=>null,
-  // The same for someone who already paid and changed device. Return true if they own it.
-  restoreFamilyPack:async()=>null
 };
 const $=i=>document.getElementById(i),$$=q=>[...document.querySelectorAll(q)],rnd=n=>Math.floor(Math.random()*n);
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ===== Saved progress (this device only) ===== */
-const KEY='thunderpop1',FKEY='thunderpop-family',PK=window.FAMILY,SHARED=['pack','sound','gentle','online'];
-const fresh=()=>({stars:0,total:0,streak:0,last:'',umb:'',theme:'beach',set:'classic',own:['beach'],badges:{},puz:'',pn:0,wins:0,solved:0,tr:[[],[],[]],les:{},sound:true,gentle:still,online:false,pack:false,level:1,mode:'ai',nick:[rnd(12),rnd(12)],pid:Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2),game:null,net:null});
+const KEY='thunderpop1',FKEY='thunderpop-family',PK=window.FAMILY,SHARED=['pack','txn','txnAt','pend','sound','gentle','online'];
+const fresh=()=>({stars:0,total:0,streak:0,last:'',umb:'',theme:'beach',set:'classic',own:['beach'],badges:{},puz:'',pn:0,wins:0,solved:0,tr:[[],[],[]],les:{},sound:true,gentle:still,online:false,pack:false,txn:'',txnAt:0,pend:'',level:1,mode:'ai',nick:[rnd(12),rnd(12)],pid:Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2),game:null,net:null});
 // The first player keeps the original key, so progress from before the Family Pack carries on.
 const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const slot=id=>id?KEY+'-'+id:KEY;
@@ -470,16 +466,39 @@ function kidRows(e,manage){save();e.textContent='';for(const k of F.kids){const 
 function switchKid(id){if(netOn){$('dRew').close();$('status').textContent='Finish your online game first.';return}if(net&&$('wait').classList.contains('on')){net.leave();lobby()}save();F.at=id;S=load(id);if(!S.nick)S.nick=[rnd(12),rnd(12)];save();boot();rewards()}
 function applyTheme(){if(!THEMES[S.theme]||THEMES[S.theme].pack&&!PACK())S.theme='beach';const v=THEMES[S.theme].v;['sky1','sky2','sea','sand'].forEach((k,i)=>document.documentElement.style.setProperty('--'+k,v[i]));art();drawBoard();sync();ui()}
 $('bStars').onclick=()=>{rewards();$('dRew').showModal()};
-function openSet(fam){$('sOnline').checked=S.online;$('sSound').checked=S.sound;$('sGentle').checked=S.gentle;$('buyT').textContent=S.pack?'You own the Family Pack.':PK.preview?'Preview: everything is already open here.':'';$('bBuy').disabled=S.pack;kidRows($('kidsX'),1);if(!$('dSet').open)$('dSet').showModal();if(fam)$('fam').scrollIntoView()}
+function openSet(fam){$('sOnline').checked=S.online;$('sSound').checked=S.sound;$('sGentle').checked=S.gentle;$('buyT').textContent=S.pack?'You own the Family Pack.':PK.preview?'Preview: everything is already open here.':'';$('bBuy').disabled=S.pack;$('keepT').style.display=S.txn?'':'none';$('keepC').textContent=S.txn;kidRows($('kidsX'),1);if(!$('dSet').open)$('dSet').showModal();if(fam)$('fam').scrollIntoView()}
 $('bGrown').onclick=()=>gate(()=>{$('sOnline').checked=S.online;$('sSound').checked=S.sound;$('sGentle').checked=S.gentle;openSet()});
 for(const[i,k]of[['sOnline','online'],['sSound','sound'],['sGentle','gentle']])$(i).onchange=e=>{S[k]=e.target.checked;save()};
 $('inc').innerHTML='';for(const t of['Three new piece sets: animal friends, robots and sweet treats','Four new boards, plus every star board opened','All '+PK.trails.reduce((a,t)=>a+t.p.length,0)+' trail puzzles in three levels','All '+PK.lessons.length+' step-by-step lessons','Up to '+MAXKIDS+' children, each with their own progress']){const l=document.createElement('li');l.textContent=t;$('inc').append(l)}
 function gotPack(){S.pack=true;save();applyTheme();openSet();$('buyT').textContent='Thank you! The whole Family Pack is open.'}
-$('bBuy').onclick=async()=>{const r=await CONFIG.buyFamilyPack().catch(()=>false);if(r===true)gotPack();else $('buyT').textContent=r===null?'Buying isn’t open yet, so nothing was charged.':'The purchase didn’t go through. Nothing was charged.'};
-$('bRest').onclick=async()=>{const r=await CONFIG.restoreFamilyPack().catch(()=>false);if(r===true)gotPack();else $('buyT').textContent=r===null?'Buying isn’t open yet. If you have an unlock code, enter it here.':'No earlier purchase was found.'};
-$('bCode').onclick=()=>{const code=$('uCode').value.trim().toUpperCase(),T=t=>$('buyT').textContent=t;if(code.length<8)return T('Unlock codes have at least eight letters or numbers.');if(window.claude&&claude.use||!/^http/.test(location.protocol))return T('Unlock codes work on the game’s website.');T('Checking…');
- let w,done=0;const end=t=>{if(done)return;done=1;if(t)T(t);try{w.close()}catch(e){}};try{w=new WebSocket(location.origin.replace(/^http/,'ws')+'/play')}catch(e){return end('The game server can’t be reached. Try again.')}
- w.onopen=()=>w.send(JSON.stringify({t:'unlock',pid:S.pid,code}));w.onerror=()=>end('The game server can’t be reached. Try again.');w.onmessage=e=>{let m={};try{m=JSON.parse(e.data)}catch(_){}if(m.t!='unlock')return;if(m.ok){gotPack();$('uCode').value='';end()}else end('That code isn’t right. Check it and try again.')};setTimeout(()=>end('The game server didn’t answer. Try again.'),12000)};
+/* Buying: Paddle's checkout takes the payment, then our server confirms the order with Paddle before anything opens. */
+const buyT=t=>$('buyT').textContent=t,onSite=()=>!(window.claude&&claude.use)&&/^http/.test(location.protocol);
+const askServer=(m,ms=12000)=>new Promise(ok=>{let w,done=0;const end=v=>{if(done)return;done=1;ok(v);try{w.close()}catch(e){}};try{w=new WebSocket(location.origin.replace(/^http/,'ws')+'/play')}catch(e){return end(null)}w.onopen=()=>w.send(JSON.stringify({...m,pid:S.pid}));w.onerror=w.onclose=()=>end(null);w.onmessage=e=>{let a={};try{a=JSON.parse(e.data)}catch(_){}if(a.t==m.t)end(a)};setTimeout(()=>end(null),ms)});
+// true: paid. false: not a valid order. 'refunded': money returned. null: could not check just now.
+const checkOrder=async id=>{const a=await askServer({t:'order',id});return!a||a.busy?null:a.refunded?'refunded':!!a.ok};
+const isOrder=c=>/^txn_[a-z0-9]{26}$/.test(c);
+async function openOrder(id,tries=1){S.pend=id;save();for(let i=0;i<tries;i++){if(i)await wait(2500);const r=await checkOrder(id);if(r===true){S.txn=id;S.txnAt=Date.now();S.pend='';gotPack();return true}if(r==='refunded'){S.pend='';save();return r}if(r===false&&i==tries-1)return false}return null}
+let shop=null,paid=false;
+async function loadShop(){if(shop)return shop;const a=await askServer({t:'shop'});if(!a)return null;if(!a.token||!a.price)return false;
+ if(!window.Paddle)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.paddle.com/paddle/v2/paddle.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+ if(a.token.startsWith('test_'))Paddle.Environment.set('sandbox');
+ Paddle.Initialize({token:a.token,checkout:{settings:{displayMode:'overlay',theme:'light',locale:'en'}},eventCallback:async e=>{
+  if(e.name=='checkout.completed'){paid=true;const id=e.data&&e.data.transaction_id;if(!isOrder(id||''))return;S.pend=id;save();await wait(1800);try{Paddle.Checkout.close()}catch(_){}openSet(1);buyT('Payment received. Opening your Family Pack…');
+   const r=await openOrder(id,8);if(r!==true){buyT('Your payment went through, but the pack is taking a while to open. It will try again next time you open the game. Your order: '+id)}}
+  else if(e.name=='checkout.closed'&&!paid){openSet(1);buyT('Checkout closed. Nothing was charged.')}}});
+ return shop=a}
+$('bBuy').onclick=async()=>{if(!onSite())return buyT('Buying works on the game’s website, thunderpopchess.club.');if(netOn)return buyT('Finish your online game first.');$('bBuy').disabled=true;buyT('Opening secure checkout…');let a;try{a=await loadShop()}catch(e){a=null}$('bBuy').disabled=S.pack;
+ if(a===null)return buyT('Checkout can’t be reached right now. Nothing was charged. Please try again.');if(!a)return buyT('Buying isn’t open yet, so nothing was charged.');
+ paid=false;$$('dialog[open]').forEach(d=>d.close());Paddle.Checkout.open({items:[{priceId:a.price,quantity:1}]})};
+$('bRest').onclick=()=>{buyT('Enter the restore code you got when you bought the pack. It starts with txn_. Can’t find it? Message us and we’ll look it up.');$('uCode').focus()};
+$('bCopy').onclick=()=>navigator.clipboard.writeText(S.txn).then(()=>buyT('Copied. Keep it somewhere safe, such as an email to yourself.'),()=>buyT('Press and hold the code to copy it.'));
+$('bCode').onclick=async()=>{const raw=$('uCode').value.trim(),low=raw.toLowerCase();if(raw.length<8)return buyT('Codes have at least eight letters or numbers.');if(!onSite())return buyT('Codes work on the game’s website, thunderpopchess.club.');buyT('Checking…');
+ if(low.startsWith('txn_')){if(!isOrder(low))return buyT('That restore code looks incomplete. Check it and try again.');const before=S.pend,r=await openOrder(low);if(r===true){$('uCode').value='';return}S.pend=before;save();return buyT(r===null?'The code can’t be checked right now. Try again in a minute.':r==='refunded'?'That order was refunded, so it no longer opens the pack.':'No purchase matches that code. Check it and try again.')}
+ const a=await askServer({t:'unlock',code:raw.toUpperCase()});if(!a)buyT('The game server can’t be reached. Try again.');else if(a.ok){gotPack();$('uCode').value=''}else buyT('That code isn’t right. Check it and try again.')};
+// On opening the game: finish an order that was still being confirmed, and check once a week that a bought pack wasn't refunded.
+async function checkPack(){if(!onSite())return;if(S.pend&&!S.pack){const id=S.pend,r=await checkOrder(id);if(r===true){S.txn=id;S.txnAt=Date.now();S.pend='';S.pack=true;save();applyTheme();say('Family Pack open!',2200)}else if(r==='refunded'){S.pend='';save()}}
+ else if(S.txn&&Date.now()-S.txnAt>6048e5){const r=await checkOrder(S.txn);if(r===true){S.txnAt=Date.now();save()}else if(r==='refunded'){S.pack=false;S.txn='';save();applyTheme()}}
+ if(/[?&]_ptxn=txn_/.test(location.search))loadShop().catch(()=>{})} // a payment link from a Paddle email
 $('pkGo').onclick=()=>{$('dPack').close();$('dRew').close();gate(()=>openSet(1))};
 $$('#modes button').forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(m==mode)return;if(netOn){$('status').textContent='Finish or give up your online game first.';return}if(net&&$('wait').classList.contains('on')){net.leave();lobby()}if(m=='puz')puzzle();else if(m=='learn'){let n=PK.lessons.findIndex((_,i)=>!S.les[i]&&openAt(i,PK.freeLessons));lesson(n<0?0:n)}else if(m=='net'){oppName='';start('net');}else start(m)});
 $$('#levels button').forEach(b=>b.onclick=()=>{S.level=+b.dataset.l;save();ui()});
@@ -498,7 +517,7 @@ CHEERS.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c;
 /* ===== Go ===== */
 fit();requestAnimationFrame(frame);
 function boot(){LS=Z=null;stars=[];lobby();applyTheme();const sg=S.game;if(S.net&&S.online){start('net');getNet().then(n=>n&&S.net&&n.resume(S.net.code))}else if(sg&&sg.pgn)start(sg.mode,{pgn:sg.pgn,color:sg.my});else start('ai')}
-boot();
+boot();checkPack();
 document.fonts&&document.fonts.load('800 25px "Baloo 2"').then(drawBoard).catch(()=>{});
 }</script>
 </body>
