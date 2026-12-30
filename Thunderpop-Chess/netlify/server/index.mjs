@@ -26,17 +26,28 @@ const rooms = new Map();
 // Family Pack unlock codes, from the PACK_CODES setting: separate them with commas, eight characters or more each.
 const CODES = new Set((process.env.PACK_CODES || '').toUpperCase().split(',').map(c => c.trim()).filter(c => c.length >= 8));
 // Paddle, from three Netlify settings. The API key stays on this server and is never sent to the page.
-const { PADDLE_CLIENT_TOKEN: TOKEN = '', PADDLE_PRICE_ID: PRICE = '', PADDLE_API_KEY: KEY = '' } = process.env;
-const PADDLE = KEY.trim().startsWith('pdl_sdbx') ? 'https://sandbox-api.paddle.com' : 'https://api.paddle.com';
-const shopOpen = () => /^(live|test)_/.test(TOKEN.trim()) && PRICE.trim().startsWith('pri_') && KEY.trim();
+// Pasted values often carry stray spaces, quotes or invisible characters, so those are removed.
+const setting = n => String(process.env[n] || '').replace(/[^\x21-\x7e]/g, '').replace(/^["'`]+|["'`,;]+$/g, '').replace(new RegExp('^' + n + '='), '');
+const TOKEN = setting('PADDLE_CLIENT_TOKEN'), PRICE = setting('PADDLE_PRICE_ID'), KEY = setting('PADDLE_API_KEY');
+const PADDLE = KEY.startsWith('pdl_sdbx') ? 'https://sandbox-api.paddle.com' : 'https://api.paddle.com';
+const shopOpen = () => /^(live|test)_/.test(TOKEN) && PRICE.startsWith('pri_') && !!KEY;
+// Says what is wrong with each setting, never what it contains.
+function health() {
+  const say = (v, good, others) => !v ? 'missing' : good.test(v) ? 'ok' : Object.keys(others).find(k => v.startsWith(k)) ? 'this is the ' + others[Object.keys(others).find(k => v.startsWith(k))] : 'wrong start';
+  const kinds = { pri_: 'price ID', pro_: 'product ID', live_: 'client token', test_: 'sandbox client token', pdl_: 'API key', ctkn_: 'ID of the client token, not the token', apikey_: 'ID of the API key, not the key' };
+  const h = { PADDLE_PRICE_ID: say(PRICE, /^pri_/, kinds), PADDLE_CLIENT_TOKEN: say(TOKEN, /^(live|test)_/, kinds), PADDLE_API_KEY: say(KEY, /^(?!pri_|pro_|live_|test_|ctkn_|apikey_)/, kinds), PACK_CODES: CODES.size ? 'ok' : 'missing' };
+  if (h.PADDLE_PRICE_ID === 'ok' && !/^pri_[a-z0-9]{26}$/.test(PRICE)) h.PADDLE_PRICE_ID = 'looks cut short or has extra characters';
+  if (h.PADDLE_CLIENT_TOKEN === 'ok' && TOKEN.length < 20) h.PADDLE_CLIENT_TOKEN = 'looks cut short';
+  return h;
+}
 async function order(id) {
   if (!shopOpen() || !/^txn_[a-z0-9]{26}$/.test(id)) return { ok: false };
   try {
-    const r = await fetch(`${PADDLE}/transactions/${id}?include=adjustments`, { headers: { Authorization: `Bearer ${KEY.trim()}` }, signal: AbortSignal.timeout(8000) });
+    const r = await fetch(`${PADDLE}/transactions/${id}?include=adjustments`, { headers: { Authorization: `Bearer ${KEY}` }, signal: AbortSignal.timeout(8000) });
     if (r.status === 404 || r.status === 400) return { ok: false };
     if (!r.ok) { console.error('Paddle answered', r.status, '- check PADDLE_API_KEY and its permissions'); return { busy: true }; }
     const { data } = await r.json();
-    const ours = (data.items || []).some(i => (i.price && i.price.id || i.price_id) === PRICE.trim());
+    const ours = (data.items || []).some(i => (i.price && i.price.id || i.price_id) === PRICE);
     const refunded = (data.adjustments || []).some(a => ['refund', 'chargeback'].includes(a.action) && a.status === 'approved');
     if (ours && refunded) return { ok: false, refunded: true };
     if (ours && !['paid', 'completed'].includes(data.status)) return { busy: true };
@@ -83,7 +94,12 @@ wss.on('connection', ws => {
     if (--tokens < 0) return;
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (!m || typeof m.pid !== 'string' || m.pid.length < 8 || m.pid.length > 64) return;
-    if (m.t === 'shop') return send({ ws }, shopOpen() ? { t: 'shop', token: TOKEN.trim(), price: PRICE.trim() } : { t: 'shop' });
+    if (m.t === 'shop') return send({ ws }, shopOpen() ? { t: 'shop', token: TOKEN, price: PRICE } : { t: 'shop' });
+    if (m.t === 'check') { if ((ws.orders = (ws.orders || 0) + 1) > 3) return;
+      const h = health(), done = paddle => send({ ws }, { t: 'check', v: 3, settings: h, paddle });
+      if (!KEY) return done('not asked');
+      return fetch(PADDLE + '/transactions/txn_' + '0'.repeat(26) + '?include=adjustments', { headers: { Authorization: 'Bearer ' + KEY }, signal: AbortSignal.timeout(8000) })
+        .then(r => done(r.status === 404 || r.status === 400 ? 'key accepted' : r.status === 403 || r.status === 401 ? 'key refused, or a permission is missing' : 'answered ' + r.status), () => done('not reachable')); }
     if (m.t === 'order') { if ((ws.orders = (ws.orders || 0) + 1) > 3) return; return order(String(m.id)).then(a => send({ ws }, { t: 'order', ...a })); }
     if (m.t === 'unlock') return send({ ws }, { t: 'unlock', ok: CODES.has(String(m.code).toUpperCase()) });
     const room = ws.room, err = text => send({ ws }, { t: 'error', text });
