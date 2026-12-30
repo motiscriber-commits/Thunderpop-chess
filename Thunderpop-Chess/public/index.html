@@ -2,7 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Thunderpop Chess</title>
+<title>Thunderpop Chess: free 3D chess game for kids</title>
+<meta name="description" content="Play free 3D chess made for kids. Pieces pop up when you move and lightning strikes when you capture. Daily puzzles, lessons and safe online play. No ads, no sign-up.">
+<link rel="manifest" href="app.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-apple.png"><meta name="theme-color" content="#35b9cc"><meta name="apple-mobile-web-app-title" content="Thunderpop"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="canonical" href="https://thunderpopchess.club/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Thunderpop Chess"><meta property="og:title" content="Thunderpop Chess: free 3D chess game for kids"><meta property="og:description" content="Play free 3D chess made for kids. Pieces pop up when you move and lightning strikes when you capture. Daily puzzles, lessons and safe online play. No ads, no sign-up."><meta property="og:url" content="https://thunderpopchess.club/">
+<meta property="og:image" content="https://thunderpopchess.club/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A 3D chess board with smiling pieces by the sea"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": ["VideoGame", "WebApplication"], "name": "Thunderpop Chess", "url": "https://thunderpopchess.club/", "description": "Play free 3D chess made for kids. Pieces pop up when you move and lightning strikes when you capture. Daily puzzles, lessons and safe online play. No ads, no sign-up.", "image": "https://thunderpopchess.club/share.jpg", "genre": "Chess", "gamePlatform": "Web browser", "operatingSystem": "Any", "applicationCategory": "GameApplication", "author": {"@type": "Person", "name": "Arnaldo Simpson"}, "audience": {"@type": "PeopleAudience", "audienceType": "Children and families"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 <meta name="claude:search" content="A kid-friendly chess game. The board is flat until someone moves, then it tilts and the pieces pop up in 3D; captures bring a lightning strike. Play the computer, a friend on the same device, someone online with a code or quick match, or solve a daily checkmate puzzle. Bright seaside look with smiling pieces, stars and board themes to unlock, guided lessons and puzzle trails.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -69,9 +75,10 @@ main{max-width:1160px;margin:auto;padding:0 16px 28px;display:grid;gap:12px;grid
 <div class="who" id="top"><span class="dot"></span><div><b></b></div><span class="took"></span></div>
 <div id="stage"><canvas id="gl" tabindex="0" role="application" aria-label="Chess board. Arrow keys move the cursor, Enter picks up and places a piece."></canvas><div id="say"></div></div>
 <div class="who" id="me"><span class="dot"></span><div><b></b></div><span class="took"></span></div>
-<div id="tools"><button id="bUndo">Undo</button><button id="bHint">Hint</button><button id="bFlip">Flip</button><button id="bNew">New</button></div>
+<div id="tools"><button id="bUndo">Undo</button><button id="bHint">Hint</button><button id="bFlip">Flip</button><button id="bNew">New</button><button id="bResign">Resign</button></div>
 </section>
 <style>
+#about{max-width:1128px;margin:8px auto 18px;width:calc(100% - 32px);background:#fff;border-radius:22px;padding:22px}#about h2{font-size:28px;margin-bottom:8px}#about h3{font-size:20px;margin-bottom:3px}#about>p{max-width:70ch}#about>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px 24px;margin:16px 0}#about a{color:var(--accent);font-weight:700}
 #foot{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px;max-width:max-content;margin:0 auto 74px;background:#fff;border-radius:16px;padding:2px 12px}#foot a{color:var(--ink);font-weight:700;padding:11px 8px}
 #side{display:grid;gap:12px;align-content:start}
 .card{background:var(--card);border-radius:22px;padding:16px}
@@ -123,14 +130,19 @@ dialog .row{margin-top:14px}
 <button class="go" id="bQuick">Find me a player</button><div class="row"><button id="bHost">Make a friend code</button></div>
 <div class="row"><input id="code" maxlength="5" placeholder="Code" aria-label="Friend code" autocomplete="off"><button id="bJoin">Join</button></div></div>
 <div id="wait" class="pane"><p id="waitT"></p><div class="big" id="waitC"></div><button id="bCancel">Cancel</button></div>
-<div id="live" class="pane"><div class="row" id="cheers"></div><button id="bResign">Give up this game</button></div>
+<div id="live" class="pane"><div class="row" id="cheers"></div></div>
 </div>
 <div class="pane" data-p="puz"><h2 id="pzT">Today's puzzle</h2><p id="pzP"></p><div class="row"><button id="bDaily">Today's puzzle</button><button id="bMore">Try another</button></div><h3>Puzzle trails</h3><div class="list" id="trails"></div></div>
 <div class="pane" data-p="learn"><h2>Chess lessons</h2><div class="list" id="lessons"></div></div>
 </div>
+<div class="card" id="home" style="display:none"><div style="display:flex;gap:14px;align-items:center"><img src="icon-192.png" width="60" height="60" alt="" style="border-radius:14px;flex:none"><div><h2 style="font-size:20px">Keep the game on your phone</h2><p id="homeT">Add the icon and open it like an app.</p></div></div><div class="row" style="margin-top:12px"><button class="go" id="homeGo">Add to home screen</button><button id="homeNo">Not now</button></div></div>
 <div class="card"><p id="status" aria-live="polite">Loading the board…</p><div id="log" style="margin-top:8px"></div></div>
 </section>
 </main>
+<section id="about"><h2>A chess game that makes kids want to play</h2>
+<p>Thunderpop Chess is a free chess game for children, made by a teacher in Jamaica. The board lies flat until someone moves. Then it tilts, and the smiling pieces pop up in 3D. Capture a piece and lightning strikes.</p>
+<div><div><h3>Learn step by step</h3><p>Free lessons teach how every piece moves. The Family Pack adds check, checkmate, castling and more.</p></div><div><h3>Play your way</h3><p>Play the computer on three levels, a friend on the same screen, or another player online.</p></div><div><h3>Solve a daily puzzle</h3><p>There’s a new checkmate to find every day, with stars and badges to earn.</p></div><div><h3>Safe for children</h3><p>No ads, no sign-up and no chat. A grown-up has to turn on online play.</p></div></div>
+<p>It runs in the browser on phones, tablets and computers, with nothing to install. The optional <a href="family-pack.html">Family Pack</a> adds more puzzles, lessons and piece sets.</p></section>
 <footer id="foot"><a href="family-pack.html">Family Pack</a><a href="terms.html">Terms</a><a href="refunds.html">Refunds</a><a href="privacy.html">Privacy</a></footer>
 <canvas id="bolt" aria-hidden="true"></canvas><div id="flash"></div>
 <dialog id="dRew"><h3 style="margin-top:0">Who is playing?</h3><div class="kids" id="kids"></div><h2 id="rank" style="margin-top:20px"></h2><p id="rankT"></p><div class="bar" style="margin-top:8px"><i id="rankB"></i></div>
@@ -271,13 +283,14 @@ const put=(g,s)=>{const[x,z]=xy(s);g.position.set(x,0,z)};
 function sync(){for(const s in pieces)root.remove(pieces[s]);pieces={};for(const s of G.SQUARES){const p=G.get(s);if(p)put(pieces[s]=makePiece(p.type,p.color),s)}marks()}
 /* square markers */
 const mk=new THREE.Group();root.add(mk);const sqG=new THREE.PlaneGeometry(1,1),dotG=new THREE.CircleGeometry(.16,24),ringG=new THREE.RingGeometry(.4,.48,32),starG=new THREE.ShapeGeometry(new THREE.Shape(Array.from({length:10},(_,i)=>{const a=Math.PI/2+i*Math.PI/5,r=i%2?.17:.38;return new THREE.Vector2(Math.cos(a)*r,Math.sin(a)*r)})));
-let mode='ai',stars=[],sel=null,legal=[],lastMv=null,hint=null,cur=null;
+let mode='ai',stars=[],pre=null,sel=null,legal=[],lastMv=null,hint=null,cur=null;
 const mark=(s,c,o,g=sqG,y=.008)=>{const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:col(c),transparent:true,opacity:o,depthWrite:false}));const[x,z]=xy(s);m.position.set(x,y,z);m.rotation.x=-Math.PI/2;m.renderOrder=2;mk.add(m)};
 function marks(){while(mk.children.length){mk.children[0].material.dispose();mk.remove(mk.children[0])}
  if(lastMv){mark(lastMv[0],'#ffd34d',.55);mark(lastMv[1],'#ffd34d',.55)}
  if(hint){mark(hint[0],'#c9304f',.95,ringG,.012);mark(hint[1],'#c9304f',.95,ringG,.012)}
  if(G.in_check())for(const s of G.SQUARES){const p=G.get(s);if(p&&p.type=='k'&&p.color==G.turn())mark(s,'#e0203f',.65)}
  if(mode=='learn')for(const s of stars)mark(s,'#f2a900',1,starG,.011);
+ if(pre){mark(pre.from,'#3d6fe0',.6);mark(pre.to,'#3d6fe0',.6)}
  if(sel)mark(sel,'#ff8a3d',.8);
  for(const m of legal)G.get(m.to)||m.flags.includes('e')?mark(m.to,'#c9304f',.9,ringG,.012):mark(m.to,'#2b1638',.45,dotG,.012);
  if(cur)mark(cur,'#2b1638',1,ringG,.014);dirty=true}
@@ -349,10 +362,10 @@ function ui(){const T=THEMES[S.theme],h=G.history({verbose:true}),low=flip?'b':'
  document.body.classList.toggle('learn',mode=='learn');lists();
  $('nStars').textContent=S.stars;$('myNick').textContent=nick(S.nick);
  $$('#modes button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m==mode));$$('[data-p]').forEach(p=>p.classList.toggle('on',p.dataset.p==mode));$$('#levels button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l==S.level));
- $('bUndo').disabled=mode!='ai'&&mode!='duo'||!h.length;$('bHint').disabled=mode=='net'||over;$('bNew').disabled=mode=='net'&&netOn;
- if(!over)$('status').textContent=mode=='net'&&!netOn?'Pick how you want to find a player.':(G.in_check()?'Check! ':'')+(mode=='duo'?names[G.turn()]+' to move.':mode=='puz'?(G.turn()=='w'?'Find the checkmate.':'The king looks for a way out…'):mode=='learn'?'Follow the coach above the board.':myTurn()?'Your turn. Tap a piece to see where it can go.':mode=='net'?'Their turn.':'The computer is thinking…')}
+ $('bUndo').disabled=mode!='ai'&&mode!='duo'||!h.length;$('bHint').disabled=mode=='net'||over;$('bNew').disabled=mode=='net'&&netOn;for(const i of['bUndo','bHint','bNew'])$(i).style.display=mode=='net'&&netOn?'none':'';$('bResign').style.display=!over&&(mode=='net'?netOn:(mode=='ai'||mode=='duo')&&h.length>1)?'':'none';
+ if(!over)$('status').textContent=mode=='net'&&!netOn?'Pick how you want to find a player.':(G.in_check()?'Check! ':'')+(mode=='duo'?names[G.turn()]+' to move.':mode=='puz'?(G.turn()=='w'?'Find the checkmate.':'The king looks for a way out…'):mode=='learn'?'Follow the coach above the board.':myTurn()?'Your turn. Tap a piece to see where it can go.':pre?'Pre-move ready. Tap the board to cancel it.':mode=='net'?'Their turn.':'The computer is thinking…')}
 function keep(){if(mode=='ai'||mode=='duo')S.game={mode,pgn:G.pgn(),my:myColor};save()}
-function start(m,{fen,color='w',pgn}={}){token++;mode=m;S.mode=m;over=busy=false;if(m!='learn')stars=[];sel=hint=lastMv=null;legal=[];myColor=color;flip=color=='b';G=fen?new Chess(fen):new Chess();if(pgn)G.load_pgn(pgn);chain=Promise.resolve();dying.forEach(d=>root.remove(d));dying=[];document.body.classList.remove('storm');drawBoard();sync();tilt(0);ui();keep();scrollTo({top:0,behavior:'smooth'});if(m!='learn'&&G.game_over())over=true;else if(m=='ai'&&!myTurn())reply()}
+function start(m,{fen,color='w',pgn}={}){token++;pre=null;mode=m;S.mode=m;over=busy=false;if(m!='learn')stars=[];sel=hint=lastMv=null;legal=[];myColor=color;flip=color=='b';G=fen?new Chess(fen):new Chess();if(pgn)G.load_pgn(pgn);chain=Promise.resolve();dying.forEach(d=>root.remove(d));dying=[];document.body.classList.remove('storm');drawBoard();sync();tilt(0);ui();keep();scrollTo({top:0,behavior:'smooth'});if(m!='learn'&&G.game_over())over=true;else if(m=='ai'&&!myTurn())reply()}
 function puzzle(next){const d=Math.floor(new Date(new Date().toDateString())/864e5);S.pn=next?(S.pn||0)+1:0;pz=(d+S.pn)%PUZZLES.length;save();Z={m:1};start('puz',{fen:PUZZLES[pz]+' 0 1'})}
 /* puzzle trails */
 const openAt=(i,free)=>PACK()||i<free;
@@ -373,12 +386,12 @@ function lists(){const put=(id,rows)=>{const e=$(id);e.textContent='';for(const[
  if(mode=='learn')put('lessons',PK.lessons.map((L,n)=>[L.n,openAt(n,PK.freeLessons)?'':'Family Pack',!!S.les[n],()=>lesson(n),LS&&LS.n==n]))}
 function askPack(t){$('pkT').textContent=t+' A grown-up can take a look when they have a moment.';$('dPack').showModal()}
 async function reply(){const t=token,m=await(async()=>{await wait(500);await chain;return think(G.fen(),S.level)})();await wait(250);if(t!=token||!m)return;doMove(m)}
-function doMove(m,remote){const r=G.move({from:m.from,to:m.to,promotion:m.promotion||'q'});if(!r)return false;const t=token;sel=hint=null;legal=[];marks();
+function doMove(m,remote){const r=G.move({from:m.from,to:m.to,promotion:m.promotion||'q'});if(!r)return false;if(r.color==myColor)pre=null;const t=token;sel=hint=null;legal=[];marks();
  if((mode=='ai'||mode=='net')?r.color==myColor:mode=='duo'){if(/[kq]/.test(r.flags)&&r.piece=='k')badge('castle');if(r.promotion)badge('promote');if(r.flags.includes('e'))badge('passant')}
  if(mode=='net'&&!remote)net.move(r.from+r.to+(r.promotion||''));
  const p=showMove(r),end=G.game_over();if(mode=='learn'){busy=true;p.then(()=>{if(t==token){busy=false;lesDone(r)}});return true}
  if(mode=='puz'){p.then(()=>{if(t==token&&r.color=='w')puzDone(r)});ui();return true}
- if(end)over=true;ui();keep();p.then(()=>{if(t!=token)return;if(end)finish();else if(G.in_check())say('Check!')});
+ if(end)over=true;ui();keep();p.then(()=>{if(t!=token)return;if(end)finish();else{if(G.in_check())say('Check!');if(mode=='ai'||mode=='net')playPre()}});
  if(!end&&mode=='ai'&&!myTurn())reply();return true}
 async function puzDone(m){const t=token,tr=Z.l!=null;if(G.in_checkmate()){over=true;const had=S.stars;let msg='Great spotting.';
   if(tr){const D=S.tr[Z.l],T=PK.trails[Z.l];if(!D.includes(Z.i)){D.push(Z.i);S.solved++;earn([4,7,10][Z.l]);if(D.length>=T.p.length){badge('trail');msg='You finished the whole '+T.n+' trail!'}}}
@@ -387,10 +400,10 @@ async function puzDone(m){const t=token,tr=Z.l!=null;if(G.in_checkmate()){over=t
  const left=Z.m-whiteMoves();await wait(30);if(t!=token)return;
  if(left>0&&!G.game_over()&&(whiteMoves()==1?m.from+m.to+(m.promotion||'')==Z.key:traps())){say('Yes! Keep going',1100);let r;if(whiteMoves()==1)r={from:Z.rep.slice(0,2),to:Z.rep.slice(2,4),promotion:Z.rep[4]};else{const a=G.moves({verbose:true});r=a[rnd(a.length)]}await wait(500);if(t==token)doMove(r,true);return}
  const no=left>0?'Good try, but the king slips away from that. Have another go.':'Good try, but the king can escape. Have another go.';$('status').textContent=no;say('Not quite!');await wait(1300);if(t!=token)return;G.undo();lastMv=null;sync();ui();$('status').textContent=no}
-function finish(res,why){if(over=='done')return;const mate=G.in_checkmate(),win=res||(mate?(G.turn()=='w'?'b':'w'):'d');over='done';const mine=mode=='duo'?win!='d':win==myColor,had=S.stars;
+function finish(res,why,quit){pre=null;if(over=='done')return;const mate=G.in_checkmate(),win=res||(mate?(G.turn()=='w'?'b':'w'):'d');over='done';const mine=mode=='duo'?win!='d':win==myColor,had=S.stars;
  const h=win=='d'?'It’s a draw':mode=='duo'?(win=='w'?'Light side wins!':'Dark side wins!'):mine?'You win!':'Good game!';
  const w=why||(mate?'Checkmate: the king has nowhere to go.':G.in_stalemate()?'Stalemate: no legal moves, but no check either.':G.in_threefold_repetition()?'The same position came up three times.':G.insufficient_material()?'There are not enough pieces left for checkmate.':'Fifty moves passed with no capture.');
- if(mode!='duo'){earn(win=='d'?6:mine?[0,8,14,25][mode=='net'?2:S.level]:4);if(mine){S.wins++;badge('win');if(mode=='ai'&&S.level==3)badge('hard')}if(mode=='net')badge('online')}else earn(4);
+ if(mode!='duo'){earn(win=='d'?6:mine?[0,8,14,25][mode=='net'?2:S.level]:quit&&G.history().length<16?0:4);if(mine){S.wins++;badge('win');if(mode=='ai'&&S.level==3)badge('hard')}if(mode=='net')badge('online')}else if(!quit||G.history().length>15)earn(4);
  today();games++;if(mode=='net'){net.done();netOn=false;S.net=null;lobby()}S.game=null;save();ui();$('status').textContent=h+' '+w;if(mine)cheer();
  endBox(h,w+(!mine&&win!='d'?' Every strong player lost lots of games first.'+(mode=='ai'?' Try Undo to see where it turned.':''):'')+(games>=CONFIG.breakAfter?' You have played '+games+' games. A good time to stretch and rest your eyes; your stars will wait.':''),S.stars-had)}
 function endBox(h,t,n,next='Play again'){$('eNew').textContent=next;$('eH').textContent=h;$('eT').textContent=t;$('eB').textContent=n?'+'+n+' stars':'';const tk=token;setTimeout(()=>{if(tk==token&&!$('dEnd').open)$('dEnd').showModal()},700)}
@@ -399,7 +412,18 @@ const earn=n=>{S.stars+=n;S.total+=n;save();ui()};
 const badge=k=>{if(S.badges[k])return;S.badges[k]=1;S.stars+=5;S.total+=5;save();setTimeout(()=>say('Badge: '+BADGES[k],2200),900)};
 function today(){const d=day();if(S.last==d)return;if(S.last==day(-1))S.streak++;else if(S.last==day(-2)&&(!S.umb||S.umb<day(-7))){S.streak++;S.umb=d}else S.streak=1;S.last=d;save()}
 /* choosing squares */
-async function pick(s){if(!myTurn()||$$('dialog[open]').length)return;const p=s&&G.get(s);
+// Pre-moves: choose your move while the other side is thinking. Off on Easy, so beginners don't set one by accident.
+const canPre=()=>!over&&G.turn()!=myColor&&(mode=='net'&&netOn||mode=='ai'&&S.level>1);
+function reach(s,p){ // every square the piece could go to if the way were clear, since the board may change first
+ const f=s.charCodeAt(0)-97,k=+s[1],o=[],add=(a,b)=>a>=0&&a<8&&b>0&&b<9&&o.push('abcdefgh'[a]+b),ray=D=>D.forEach(([x,y])=>{for(let i=1;i<8;i++)add(f+x*i,k+y*i)}),R4=[[1,0],[-1,0],[0,1],[0,-1]],B4=[[1,1],[1,-1],[-1,1],[-1,-1]];
+ if(p.type=='p'){const d=p.color=='w'?1:-1;add(f,k+d);if(k==(d>0?2:7))add(f,k+2*d);add(f-1,k+d);add(f+1,k+d)}
+ else if(p.type=='n')for(const[x,y]of[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]])add(f+x,k+y);
+ else if(p.type=='k'){[...R4,...B4].forEach(([x,y])=>add(f+x,k+y));if(f==4&&k==(p.color=='w'?1:8)){add(6,k);add(2,k)}}
+ else{if(p.type!='b')ray(R4);if(p.type!='r')ray(B4)}return o.map(to=>({to,flags:''}))}
+function prePick(s){if(sel&&legal.some(m=>m.to==s)){pre={from:sel,to:s};sel=null;legal=[];tone(600,.06,0,.05)}
+ else{const had=pre;pre=null;const p=s&&G.get(s);if(p&&p.color==myColor&&s!=sel&&!(had&&had.from==s)){sel=s;legal=reach(s,p)}else{sel=null;legal=[]}}marks();ui()}
+function playPre(){if(!pre||over||G.turn()!=myColor)return;const{from,to}=pre;pre=null;const ok=G.moves({verbose:true}).some(m=>m.from==from&&m.to==to);if(ok)doMove({from,to,promotion:'q'});else{marks();ui();say('Pre-move cancelled',1300);$('status').textContent='Your pre-move isn’t possible any more, so it was cancelled. Your turn.'}}
+async function pick(s){if(canPre()&&!$$('dialog[open]').length)return prePick(s);if(!myTurn()||$$('dialog[open]').length)return;const p=s&&G.get(s);
  if(sel&&legal.some(m=>m.to==s)){const from=sel,pr=legal.some(m=>m.to==s&&m.promotion);sel=null;legal=[];const t=token,promotion=pr?await promo(G.turn()):undefined;if(t!=token)return;if(pr&&!promotion){sync();return}doMove({from,to:s,promotion});return}
  if(p&&p.color==G.turn()&&s!=sel){sel=s;legal=G.moves({square:s,verbose:true});hint=null;tone(520,.05,0,.05);if(!legal.length)$('status').textContent='That piece has no safe move right now.'}else{sel=null;legal=[]}marks()}
 const promo=c=>new Promise(r=>{const b=$('proms');b.textContent='';let v;for(const t of'qrbn'){const x=document.createElement('button');x.setAttribute('aria-label',{q:'Queen',r:'Rook',b:'Bishop',n:'Knight'}[t]);x.append(drawIcon(t,c));x.onclick=()=>{v=t;$('dProm').close()};b.append(x)}$('dProm').onclose=()=>r(v);$('dProm').showModal()});
@@ -408,7 +432,7 @@ const hit=e=>{const r=cv.getBoundingClientRect(),v=new THREE.Vector3();ray.setFr
 let drag=null;
 cv.addEventListener('pointerdown',e=>{const v=hit(e),s=v&&sqAt(v.x,v.z);cur=null;ac();if(!s)return;const was=sel;if(!(sel&&legal.some(m=>m.to==s))&&s!=sel)pick(s);drag={s,was,x:e.clientX,y:e.clientY,on:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(!drag||drag.s!=sel)return;if(!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;drag.on=true;const v=hit(e),g=pieces[sel];if(v&&g){g.position.set(v.x,.12,v.z);dirty=true}});
-cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d)return;const v=hit(e),s=v&&sqAt(v.x,v.z);if(d.on){const g=pieces[d.s];if(legal.some(m=>m.to==s))pick(s);else{if(g)put(g,d.s);dirty=true}}else if(s&&(d.was==s||(d.was&&legal.some(m=>m.to==s))))pick(s)});
+cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d)return;const v=hit(e),s=v&&sqAt(v.x,v.z);if(d.on){const g=pieces[d.s];if(legal.some(m=>m.to==s)){const early=canPre();pick(s);if(early&&g){put(g,d.s);dirty=true}}else{if(g)put(g,d.s);dirty=true}}else if(s&&(d.was==s||(d.was&&legal.some(m=>m.to==s))))pick(s)});
 cv.addEventListener('pointercancel',()=>{if(drag&&pieces[drag.s])put(pieces[drag.s],drag.s);drag=null;dirty=true});
 cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(k){e.preventDefault();if(!cur)cur=flip?'e7':'e2';else{const[x,z]=xy(cur);cur=sqAt(x+k[0]+.01,z+k[1]-.01)||cur}marks();const p=G.get(cur);$('status').textContent=cur+(p?', '+(p.color=='w'?'light ':'dark ')+{p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'}[p.type]:', empty')}else if((e.key=='Enter'||e.key==' ')&&cur){e.preventDefault();pick(cur)}else if(e.key=='Escape'){sel=null;legal=[];marks()}});
 
@@ -425,7 +449,7 @@ function netEvent(e){
  else if(e.t=='cheer')say(oppName.split(' ')[1]+': '+(CHEERS[e.i|0]||CHEERS[0]),2000);
  else if(e.t=='gone')$('status').textContent=oppName+' lost their connection. Waiting a minute for them.';
  else if(e.t=='back')ui();
- else if(e.t=='resign'){const w=e.who=='w'?'b':'w';finish(w,w==myColor?oppName+' left the game.':'You gave up this one.')}
+ else if(e.t=='resign'){const w=e.who=='w'?'b':'w';finish(w,w==myColor?oppName+' resigned or left the game.':'You resigned this one.')}
  else if(e.t=='error')netFail(e.text)}
 /* A. The server in server.js, used when the game is hosted there */
 function wsNet(){let ws,q=[];const open=()=>new Promise((ok,no)=>{if(ws&&ws.readyState==1)return ok();ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/play');ws.onopen=ok;ws.onerror=no;ws.onmessage=m=>{try{netEvent(JSON.parse(m.data))}catch(e){console.error(e)}};ws.onclose=()=>{if(netOn){$('status').textContent='Connection lost. Reconnecting…';setTimeout(()=>netOn&&send({t:'resume',code:S.net&&S.net.code}),1500)}}});
@@ -502,7 +526,7 @@ async function checkPack(){if(!onSite())return;if(S.pend&&!S.pack){const id=S.pe
 $('pkGo').onclick=()=>{$('dPack').close();$('dRew').close();gate(()=>openSet(1))};
 $$('#modes button').forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(m==mode)return;if(netOn){$('status').textContent='Finish or give up your online game first.';return}if(net&&$('wait').classList.contains('on')){net.leave();lobby()}if(m=='puz')puzzle();else if(m=='learn'){let n=PK.lessons.findIndex((_,i)=>!S.les[i]&&openAt(i,PK.freeLessons));lesson(n<0?0:n)}else if(m=='net'){oppName='';start('net');}else start(m)});
 $$('#levels button').forEach(b=>b.onclick=()=>{S.level=+b.dataset.l;save();ui()});
-$('bUndo').onclick=()=>{if(!G.history().length)return;token++;G.undo();if(mode=='ai')while(G.turn()!=myColor&&G.history().length)G.undo();over=false;sel=hint=null;legal=[];const h=G.history({verbose:true}).pop();lastMv=h?[h.from,h.to]:null;chain.then(()=>{sync();tilt(0);ui();keep()})};
+$('bUndo').onclick=()=>{if(!G.history().length)return;token++;pre=null;G.undo();if(mode=='ai')while(G.turn()!=myColor&&G.history().length)G.undo();over=false;sel=hint=null;legal=[];const h=G.history({verbose:true}).pop();lastMv=h?[h.from,h.to]:null;chain.then(()=>{sync();tilt(0);ui();keep()})};
 async function puzHint(){const q=mates()[0];if(q)return q;if(Z.key&&!G.history().length)return{from:Z.key.slice(0,2)};const t=token;for(const m of G.moves({verbose:true}).sort((a,b)=>b.san.includes('+')-a.san.includes('+'))){await wait(0);if(t!=token)return;G.move(m);const ok=!G.game_over()&&traps();G.undo();if(ok)return m}}
 $('bHint').onclick=async()=>{if(!myTurn())return;const t=token,n=G.history().length;if(mode=='learn'){const w=LS.w;if(Array.isArray(w.ok)){hint=[w.ok[0].slice(0,2),w.ok[0].slice(2)];marks()}else{const x=w.ok=='mate'&&mates()[0];if(x){hint=[x.from,x.to];marks()}else $('cP').textContent=w.t}return}
  const m=mode=='puz'?await puzHint():await think(G.fen(),3);if(m&&t==token&&n==G.history().length){hint=mode=='puz'?[m.from,m.from]:[m.from,m.to];marks();$('status').textContent=mode=='puz'?Z.m>1?'Start with the circled piece.':'The circled piece delivers checkmate.':'Try moving between the two circles.'}};
@@ -512,8 +536,17 @@ const again=()=>mode=='learn'?(over?(LS.n+1<PK.lessons.length?lesson(LS.n+1):sta
 $('bNew').onclick=again;$('eNew').onclick=()=>{$('dEnd').close();again()};$('bMore').onclick=again;$('bDaily').onclick=()=>puzzle();
 $('bQuick').onclick=()=>goNet(n=>n.quick());$('bHost').onclick=()=>goNet(n=>n.host());
 $('bJoin').onclick=()=>{const c=$('code').value.trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(c)){$('status').textContent='A friend code has five letters or numbers.';return}goNet(n=>n.join(c))};
-$('bCancel').onclick=()=>{net&&net.leave();lobby()};$('bResign').onclick=()=>net&&net.resign();
+$('bCancel').onclick=()=>{net&&net.leave();lobby()};let sureT;const calm=()=>{clearTimeout(sureT);const b=$('bResign');b.dataset.sure='';b.textContent='Resign'};
+$('bResign').onclick=()=>{const b=$('bResign');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sure?';sureT=setTimeout(calm,3500);return}calm();if(over)return;if(mode=='net'){net&&net.resign();return}
+ token++;pre=sel=null;legal=[];const loser=mode=='duo'?G.turn():myColor;chain.then(()=>{marks();finish(loser=='w'?'b':'w',mode=='duo'?(loser=='w'?'Light':'Dark')+' side resigned.':'You resigned.',true)})};
 CHEERS.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>{if(!net)return;net.cheer(i);b.disabled=true;setTimeout(()=>b.disabled=false,3000);say('You: '+c,1200)};$('cheers').append(b)});
+/* ===== Home screen icon ===== */
+{const app=matchMedia('(display-mode:standalone)').matches||navigator.standalone,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1,phone=matchMedia('(pointer:coarse)').matches,late=()=>{try{return Date.now()<+(localStorage.getItem('thunderpop-later')||0)}catch(e){return false}};
+ let ask=null;const show=v=>$('home').style.display=v?'':'none',can=!app&&phone&&onSite()&&!late();
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;if(can)show(1)});addEventListener('appinstalled',()=>show(0));
+ if(ios&&can)show(1);
+ $('homeGo').onclick=async()=>{if(ask){ask.prompt();const c=await ask.userChoice.catch(()=>({}));ask=null;if(c.outcome=='accepted')show(0);else $('homeNo').click()}else{$('homeT').textContent='In Safari, tap the Share button, then Add to Home Screen. Do it before you earn lots of stars, because the icon starts with its own fresh progress.';$('homeGo').style.display='none';$('homeNo').textContent='OK'}};
+ $('homeNo').onclick=()=>{show(0);try{localStorage.setItem('thunderpop-later',Date.now()+6048e5)}catch(e){}}}
 /* ===== Go ===== */
 fit();requestAnimationFrame(frame);
 function boot(){LS=Z=null;stars=[];lobby();applyTheme();const sg=S.game;if(S.net&&S.online){start('net');getNet().then(n=>n&&S.net&&n.resume(S.net.code))}else if(sg&&sg.pgn)start(sg.mode,{pgn:sg.pgn,color:sg.my});else start('ai')}
