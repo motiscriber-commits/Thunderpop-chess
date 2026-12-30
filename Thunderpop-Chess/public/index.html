@@ -150,10 +150,10 @@ dialog .row{margin-top:14px}
 <h3>Board themes</h3><div class="themes" id="themes"></div><h3>Piece sets</h3><div class="themes" id="sets"></div><h3>Badges</h3><ul class="badges" id="badges"></ul><div class="row"><button class="go" data-x>Back to the board</button></div></dialog>
 <dialog id="dGate"><h2>Ask a grown-up</h2><p>To go on, solve this: <b id="gQ"></b></p><div class="row"><input id="gA" inputmode="numeric" aria-label="Answer" autocomplete="off"><button class="go" id="gGo">Check</button><button data-x>Back</button></div><p id="gE" class="soft" style="margin-top:8px"></p></dialog>
 <dialog id="dSet"><h2>For grown-ups</h2>
-<label class="sws">Allow online play<input type="checkbox" id="sOnline"></label><label class="sws">Sounds<input type="checkbox" id="sSound"></label><label class="sws">Gentle lightning (no bright flash)<input type="checkbox" id="sGentle"></label>
-<h3 id="fam">Family Pack · US$10</h3><p>One purchase, once. No subscription, no coins to buy, and no advantage against other players.</p><ul class="inc" id="inc"></ul>
+<h3 id="fam" style="margin-top:4px">Family Pack · US$10</h3><p>One purchase, once. No subscription, no coins to buy, and no advantage against other players.</p><ul class="inc" id="inc"></ul>
 <div class="row"><button class="go" id="bBuy">Get the Family Pack</button><button id="bRest">Restore</button></div>
 <div class="row"><input id="uCode" maxlength="40" placeholder="Unlock or restore code" aria-label="Unlock or restore code" autocomplete="off" style="flex:1 1 180px"><button id="bCode">Use code</button></div><p id="buyT" class="soft" style="margin-top:8px" aria-live="polite"></p><p id="keepT" style="margin-top:8px;overflow-wrap:anywhere;display:none">Your restore code, for your other devices: <b id="keepC" style="user-select:all"></b> <button id="bCopy">Copy</button></p>
+<h3>Settings</h3><label class="sws">Allow online play<input type="checkbox" id="sOnline"></label><label class="sws">Sounds<input type="checkbox" id="sSound"></label><label class="sws">Gentle lightning (no bright flash)<input type="checkbox" id="sGentle"></label>
 <h3>Players on this device</h3><div class="kids" id="kidsX"></div>
 <h3>Online safety</h3><p class="soft">Players appear under made-up animal names. They can send only the four built-in cheers, never words or pictures. <a href="privacy.html">Read the privacy page</a>.</p><div class="row"><button data-x>Done</button></div></dialog>
 <dialog id="dPack"><h2>That’s in the Family Pack</h2><p id="pkT"></p><div class="row"><button class="go" id="pkGo">Ask a grown-up</button><button data-x>Keep playing</button></div></dialog>
@@ -474,7 +474,7 @@ const goNet=f=>gateOnline(async()=>{const n=await getNet();if(n)f(n)});
 const gateOnline=f=>S.online?f():gate(()=>{S.online=true;save();f()});
 
 /* ===== Dialogs and buttons ===== */
-function gate(f){const a=12+rnd(8),b=3+rnd(6);$('gQ').textContent=a+' × '+b;$('gA').value='';$('gE').textContent='';$('gGo').onclick=()=>{if(+$('gA').value==a*b){$('dGate').close();f()}else $('gE').textContent='That isn’t it. Try again.'};$('gA').onkeydown=e=>{if(e.key=='Enter')$('gGo').click()};$('dGate').showModal()}
+function gate(f,why){const a=12+rnd(8),b=3+rnd(6);$('gQ').textContent=a+' × '+b;$('gA').value='';$('gE').textContent=why||'';$('gGo').onclick=()=>{if(+$('gA').value==a*b){$('dGate').close();f()}else $('gE').textContent='That isn’t it. Try again.'};$('gA').onkeydown=e=>{if(e.key=='Enter')$('gGo').click()};$('dGate').showModal()}
 $$('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 function rewards(){let i=RANKS.length-1;while(S.total<RANKS[i][1])i--;const n=RANKS[i+1];$('rank').textContent='You are a '+RANKS[i][0];$('rankT').textContent=n?(n[1]-S.total)+' more stars to become a '+n[0]+'.':'The highest rank there is.';$('rankB').style.width=(n?(S.total-RANKS[i][1])/(n[1]-RANKS[i][1])*100:100)+'%';
  const live=S.last>=day(-2)?S.streak:0;$('streakT').textContent=live?live+(live==1?' day':' days')+' in a row':'Start a new run of days today';
@@ -550,7 +550,11 @@ CHEERS.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c;
 /* ===== Go ===== */
 fit();requestAnimationFrame(frame);
 function boot(){LS=Z=null;stars=[];lobby();applyTheme();const sg=S.game;if(S.net&&S.online){start('net');getNet().then(n=>n&&S.net&&n.resume(S.net.code))}else if(sg&&sg.pgn)start(sg.mode,{pgn:sg.pgn,color:sg.my});else start('ai')}
-boot();checkPack();
+// Links from the Family Pack page: #buy goes to checkout, #code to the code box, each after the grown-ups' question.
+function fromLink(){const h=location.hash;if(h!='#buy'&&h!='#code')return;history.replaceState(null,'',location.pathname+location.search);$$('dialog[open]').forEach(d=>d.close());
+ gate(()=>{openSet(1);if(h=='#code')$('uCode').focus();else if(!S.pack)$('bBuy').click()},h=='#buy'?'This check stops children from buying by mistake. Checkout opens next.':'The code box opens next.')}
+addEventListener('hashchange',fromLink);
+boot();checkPack();fromLink();
 document.fonts&&document.fonts.load('800 25px "Baloo 2"').then(drawBoard).catch(()=>{});
 }</script>
 </body>
